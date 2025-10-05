@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Unban WhatsApp — One_Toxic</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#05060a;
+  --accent:#06f6d7;
+  --accent2:#7c5cff;
+  --muted:#98a0b3;
+  --mono:'Share Tech Mono', monospace;
+  --ui: 'Inter', system-ui, sans-serif;
+}
+html,body{ height:100%; margin:0; background:var(--bg); color:#e6eef6; font-family:var(--ui); -webkit-font-smoothing:antialiased }
+*{box-sizing:border-box}
+.topbar { display:flex; align-items:center; background:transparent; padding:8px 12px; }
+.menu-btn { font-size:22px; background:none; border:none; color:var(--accent); cursor:pointer; margin-right:10px; }
+.title-top { font-family: var(--mono); font-size:18px; font-weight:600; color:var(--accent); }
+.sidebar { position:fixed; top:0; left:-240px; width:240px; height:100%; background:#0c1016; border-right:1px solid rgba(255,255,255,0.08); padding:60px 16px; transition:left 0.3s ease; z-index:999; }
+.sidebar ul { list-style:none; padding:0; margin:0; }
+.sidebar li { margin-bottom:14px; }
+.sidebar a { color:#e6eef6; text-decoration:none; font-size:15px; display:flex; align-items:center; padding:6px 4px; border-radius:6px; }
+.sidebar a i { margin-right: 8px; color: var(--accent); width: 18px; text-align: center; }
+.sidebar a:hover { background:rgba(255,255,255,0.05); }
+.sidebar.active { left:0; }
+.submenu { display: none; list-style: none; padding-left: 20px; margin-top: 8px; }
+.submenu li { margin-bottom: 10px; }
+.submenu a { font-size: 14px; color: #cfd8e3; }
+.submenu a i { color: var(--accent); }
+.submenu.show { display: block; }
+.robot-title-normal { font-family: var(--ui); font-size: 18px; font-weight: 600; color: #e6eef6; text-align: center; margin-top: 8px; }
+.wrap{ display:grid; grid-template-columns:420px 1fr; gap:22px; padding:28px; height:100vh }
+.robot-box{ background:radial-gradient(circle at 30% 20%, rgba(124,92,255,0.06), transparent 20%), linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005)); border-radius:10px; padding:14px; margin-bottom:12px; border:1px solid rgba(255,255,255,0.02); width:280px; margin-left:auto; margin-right:auto; }
+.robot-face { width:120px; height:120px; border-radius:50%; background:#000; display:flex; align-items:center; justify-content:center; font-size:56px; margin:0 auto; box-shadow:0 0 15px rgba(0,0,0,0.6); }
+.form-label{ font-size:12px; font-weight:500; margin:12px 0 6px; display:block; text-align:left; width:280px; margin-left:auto; margin-right:auto; }
+.input, select, .btn { width:280px; margin:0 auto; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); background:#071018; color:#7b8a97; font-size:14px; outline:none; display:block; }
+.input::placeholder{color: #7b8a97}
+.btn{ margin-top:18px; padding:12px 14px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border:0; border-radius:10px; color:#041018; font-weight:800; cursor:pointer; font-size:15px }
+.status{ margin-top:12px; font-size:13px; color:var(--muted); min-height:20px; width:280px; margin-left:auto; margin-right:auto; }
+.small{ font-size:12px; color:var(--muted); margin-top:6px; width:280px; margin-left:auto; margin-right:auto; text-align:center; }
+main.empty{background:transparent}
+.overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.4); display:none; z-index:998; }
+.overlay.active { display:block; }
+
+/* Modal lock */
+#lockModal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.85));
+}
+.lock-card {
+  width: 92%;
+  max-width: 520px;
+  background: #071018;
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+.lock-card h2 { font-family: var(--mono); color:var(--accent); margin:0 0 8px; font-size:20px; }
+.lock-card p { color:var(--muted); font-size:14px; margin:0 0 12px; }
+.btn-full {
+  width: 100% !important;
+  display: block;
+  margin: 8px 0;
+  padding:14px 16px;
+  font-size:15px;
+  border-radius:10px;
+}
+.progress-wrapper {
+  width: 100%;
+  background: #1a1f2b;
+  border-radius: 8px;
+  height: 16px;
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,var(--accent),var(--accent2));
+  transition: width 0.5s ease;
+}
+.small-hint { font-size:12px; color:#9fb1c7; margin-top:10px; }
+@media (max-width:860px){ .wrap{grid-template-columns:1fr;padding:16px} .robot-face{height:100px;width:100px} .sidebar{width:200px} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuToggle" aria-label="Buka menu..">&#9776;</button>
+  <div class="title-top">Web UnbandV1 - LutXploit</div>
+</header>
+
+<!-- LOCK -->
+<div id="lockModal" role="dialog" aria-modal="true">
+  <div class="lock-card" id="lockCard">
+    <h2>Akses Dikunci</h2>
+    <p>Untuk melanjutkan, silakan follow TikTok <b>@misterzerotrust</b> terlebih dahulu.</p>
+    <button id="followBtn" class="btn btn-full">Follow TikTok @misterzerotrust</button>
+    <div class="progress-wrapper">
+      <div id="progressBar"></div>
+    </div>
+    <div class="small-hint" id="lockStatus">0% selesai</div>
+  </div>
+</div>
+
+<div class="robot-box">
+  <div class="robot-face"><img src="https://i.imgur.com/sgIjNk8.jpeg" style="max-height:100%;max-width:100%;border-radius:50%;"></div>
+  <div class="robot-title-normal">Unban WhatsApp</div>
+</div>
+
+<label class="form-label" for="nomor">Nomor WhatsApp yang diblokir</label>
+<input type="tel" id="nomor" class="input" placeholder="+62xxxxxxxxxxx"/>
+<label class="form-label" for="alasan">Pilih Opsi Band</label>
+<select id="alasan" class="input">
+  <option value="">-- Pilih alasan --</option>
+  <option value="Opsi SpamV1">Opsi Spam</option>
+  <option value="Opsi PermanenV1">Opsi Permanen</option>
+</select>
+<button class="btn" id="sendBtn">KIRIM BANDING</button>
+<div class="status" id="statusArea"></div>
+<div class="small">Setelah kirim, sistem akan membuka Gmail untuk mengajukan banding.</div>
+
+<script>
+const lockModal=document.getElementById('lockModal');
+const followBtn=document.getElementById('followBtn');
+const progressBar=document.getElementById('progressBar');
+const lockStatus=document.getElementById('lockStatus');
+
+followBtn.addEventListener('click',()=>{
+  window.open("https://www.tiktok.com/@misterzerotrust","_blank");
+  progressBar.style.width="100%";
+  lockStatus.textContent="100% selesai";
+  setTimeout(()=>{
+    lockModal.style.display="none";
+    document.documentElement.style.overflow='';
+    document.body.style.overflow='';
+  },700);
+});
+lockModal.style.display="flex";
+document.documentElement.style.overflow='hidden';
+document.body.style.overflow='hidden';
+</script>
+</body>
+  </html>
